@@ -1,0 +1,44 @@
+AGROMAIS — APLICATIVO PWA PARA ANDROID
+
+O QUE ESTE PACOTE ENTREGA
+- Aplicativo PWA instalável no Android (ícone, nome, tela independente).
+- Atalho de abertura para o sistema AgroMais já existente no Google Apps Script.
+- O sistema de vendas/estoque/despesas continua usando a mesma planilha Google e os mesmos PINs.
+- O pacote inclui cópias dos arquivos v12 do Apps Script para referência/atualização, mas NÃO altera o backend.
+
+IMPORTANTE SOBRE A ARQUITETURA
+O Apps Script atual usa google.script.run, portanto a interface não pode simplesmente ser movida para hospedagem estática sem reescrever a comunicação com o backend. Para preservar a integração existente com a planilha e evitar quebrar vendas, este PWA funciona como instalador/atalho seguro que abre a implantação atual do Apps Script.
+O shell PWA pode abrir offline, mas operações comerciais exigem internet e o sistema Google. O cache offline não armazena dados de clientes, vendas ou estoque.
+
+PASSO 1 — PUBLICAR/OBTER O LINK DO SISTEMA
+1. No Google Apps Script, confirme que a versão atual do AgroMais está implantada como Aplicativo da Web.
+2. Copie o URL de implantação que termina em /exec.
+3. Não compartilhe PINs nem conceda acesso público além das permissões necessárias à equipe.
+
+PASSO 2 — HOSPEDAR O PWA
+O PWA precisa de hospedagem HTTPS. Publique TODOS estes arquivos na raiz de um site HTTPS:
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
+
+Pode usar GitHub Pages, Netlify ou outra hospedagem HTTPS. Não abra o index.html diretamente como arquivo local.
+
+PASSO 3 — CONFIGURAR NO CELULAR ANDROID
+1. Abra o endereço HTTPS do PWA no Google Chrome do Android.
+2. Cole o URL /exec do Google Apps Script no campo e toque em Salvar endereço.
+3. Toque em Abrir sistema AgroMais e confirme o login com PIN.
+4. Volte à tela do PWA. No Chrome, menu ⋮ > Instalar app (ou Adicionar à tela inicial).
+5. O ícone AgroMais ficará disponível na tela inicial.
+
+LIMITAÇÕES
+- Este é um PWA de acesso/atalho para o sistema Google, não um APK nativo.
+- A tela de vendas/gestão continua sendo servida pelo Google Apps Script.
+- O PWA não permite lançar vendas offline; é necessária conexão à internet.
+- A publicação do site HTTPS e a implantação do Apps Script precisam ser feitas pelo proprietário da conta.
+- O PWA salva o link do sistema somente no armazenamento local do navegador/aparelho.
+- Antes de uso comercial, testar login, uma venda de teste e atualização de estoque.
+
+ARQUIVOS APPS SCRIPT
+Code.gs e Index_Google_Apps_Script.html são cópias da versão 12. Não substitua seus arquivos atuais se não estiver atualizando o sistema de gestão.

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#075b2a">
+<meta name="description" content="AgroMais • Gestão Comercial">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AgroMais • Aplicativo</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#173321;background:#f4f8f1;--g:#075b2a;--y:#e8bd00}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#eaf5e7,#fff)}
+header{background:linear-gradient(120deg,#03451e,#087333);color:white;padding:18px 20px 22px;border-bottom:5px solid var(--y)}
+.brand{display:flex;align-items:center;gap:14px;max-width:560px;margin:auto}
+.brand img{width:88px;height:88px;object-fit:contain;border-radius:16px;background:#fff}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#e2f2e4;font-size:13px}
+main{max-width:560px;margin:26px auto;padding:0 18px}
+.card{background:#fff;border:1px solid #e0ebdf;border-radius:20px;padding:22px;box-shadow:0 8px 26px #164a2412}
+h2{color:var(--g);font-size:20px;margin:0 0 10px}.hint{color:#5c7060;font-size:14px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:bold;margin:18px 0 7px}
+input{width:100%;padding:14px;border:1px solid #cbd9cb;border-radius:12px;font:inherit;font-size:16px}
+button{width:100%;border:0;border-radius:13px;background:var(--g);color:white;font-size:16px;font-weight:bold;padding:15px;margin-top:14px}
+button.alt{background:#e8f2e6;color:#164b28;border:1px solid #cbdcc8}
+.status{font-size:12px;color:#637565;margin-top:16px;text-align:center}
+.feature{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.feature div{background:#f1f7ef;border-radius:12px;padding:12px;font-size:13px;color:#245333}
+footer{text-align:center;color:#738174;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="icon-192.png" alt="AgroMais"><div><h1>AgroMais</h1><p>Gestão Comercial • Campo e Pets</p></div></div></header>
+<main>
+<section class="card">
+<h2>Seu negócio na palma da mão</h2>
+<p class="hint">Conecte este aplicativo ao endereço publicado do seu sistema AgroMais no Google Apps Script. Depois, toque em abrir para acessar vendas, produtos, estoque, despesas e gestão.</p>
+<label for="appUrl">Endereço publicado do sistema Google Apps Script</label>
+<input id="appUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="url">
+<button id="save">Salvar endereço</button>
+<button id="open">Abrir sistema AgroMais</button>
+<button class="alt" id="install" hidden>Instalar aplicativo no Android</button>
+<div class="feature">
+<div>🛒 PDV e vendas</div><div>📦 Produtos e estoque</div>
+<div>🧾 Despesas</div><div>📊 Gestão e relatórios</div>
+</div>
+<div class="status" id="status">O endereço é salvo somente neste aparelho.</div>
+</section>
+</main>
+<footer>AgroMais • Aplicativo de acesso ao sistema Google</footer>
+<script>
+const field=document.getElementById('appUrl'), statusEl=document.getElementById('status');
+field.value=localStorage.getItem('agromais_app_url')||'';
+document.getElementById('save').onclick=()=>{
+ const u=field.value.trim();
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(u)){
+  statusEl.textContent='Informe o endereço publicado terminado em /exec.';return;
+ }
+ localStorage.setItem('agromais_app_url',u);statusEl.textContent='Endereço salvo neste aparelho.';
+};
+document.getElementById('open').onclick=()=>{
+ const u=localStorage.getItem('agromais_app_url')||field.value.trim();
+ if(!u){statusEl.textContent='Primeiro informe e salve o endereço publicado do Apps Script.';field.focus();return;}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(u)){
+  statusEl.textContent='Endereço inválido. Use o link da implantação Web App terminado em /exec.';return;
+ }
+ location.href=u;
+};
+let installPrompt;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;document.getElementById('install').hidden=false;});
+document.getElementById('install').onclick=async()=>{
+ if(!installPrompt){statusEl.textContent='No Chrome Android, abra o menu ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”.';return;}
+ installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;
+};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
